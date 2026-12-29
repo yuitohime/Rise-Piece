@@ -15,3 +15,4 @@ task.delay(8, function()
     if setclipboard then setclipboard(table.concat(logs, "\n")) end
     print("=== ĐÃ COPY LOG BIẾN HÌNH ===")
 end)
+ 
