@@ -1,7 +1,7 @@
 -- =========================================================
 -- [TEST] QUÉT & LƯU DANH SÁCH BOSS/QUÁI (KHÔNG MẤT KHI ĐỔI SV)
 -- =========================================================
-local Players = game:GetService("Players")
+local Players = game:GetService("Players")c
 local Workspace = game:GetService("Workspace")
 local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
