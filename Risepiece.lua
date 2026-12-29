@@ -325,7 +325,7 @@ saveAllBtn.MouseButton1Click:Connect(function()
     RefreshSavedUI()
     statusLbl.Text = "💾 Đã lưu " .. added .. " mục vào file JSON."
 end)
-
+c
 clearAllBtn.MouseButton1Click:Connect(function()
     table.clear(SavedList)
     table.clear(SelectedSaved)
