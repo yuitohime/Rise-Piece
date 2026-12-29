@@ -1,16 +1,13 @@
 local Players = game:GetService("Players")
-local RS = game:GetService("ReplicatedStorage")
 local LP = Players.LocalPlayer
-
 local parent = (gethui and gethui()) or game:GetService("CoreGui") or LP:WaitForChild("PlayerGui")
-if parent:FindFirstChild("StoreTest1") then parent.StoreTest1:Destroy() end
+if parent:FindFirstChild("StoreTest2") then parent.StoreTest2:Destroy() end
 
 local gui = Instance.new("ScreenGui", parent)
-gui.Name = "StoreTest1"
-
+gui.Name = "StoreTest2"
 local frame = Instance.new("Frame", gui)
-frame.Size = UDim2.new(0, 420, 0, 240)
-frame.Position = UDim2.new(0.5, -210, 0.5, -120)
+frame.Size = UDim2.new(0, 420, 0, 220)
+frame.Position = UDim2.new(0.5, -210, 0.5, -110)
 frame.BackgroundColor3 = Color3.fromRGB(15, 18, 25)
 frame.Active = true
 frame.Draggable = true
@@ -23,7 +20,7 @@ scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 
 local box = Instance.new("TextBox", scroll)
-box.Size = UDim2.new(1, -8, 0, 200)
+box.Size = UDim2.new(1, -8, 0, 180)
 box.AutomaticSize = Enum.AutomaticSize.Y
 box.BackgroundTransparency = 1
 box.TextColor3 = Color3.fromRGB(230, 240, 255)
@@ -39,6 +36,7 @@ box.Text = ""
 
 local lines = {}
 local function log(m)
+    if #lines > 40 then return end
     table.insert(lines, tostring(m))
     box.Text = table.concat(lines, "\n")
 end
@@ -61,38 +59,40 @@ closeBtn.Text = "X"
 closeBtn.TextColor3 = Color3.new(1, 1, 1)
 closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
 
-log("=== TÌM NÚT STORE (NHỚ MỞ TÚI TRƯỚC) ===")
-local foundBtn = 0
-for _, obj in ipairs(LP.PlayerGui:GetDescendants()) do
-    local isMatch = obj.Name:lower():match("store")
-    if not isMatch and (obj:IsA("TextButton") or obj:IsA("TextLabel")) then
-        if tostring(obj.Text):lower():match("store") then
-            isMatch = true
-        end
-    end
-    if isMatch then
-        foundBtn = foundBtn + 1
-        local info = obj:GetFullName() .. " [" .. obj.ClassName .. "]"
-        if getconnections and obj:IsA("GuiButton") then
-            local c1 = #getconnections(obj.MouseButton1Click)
-            local c2 = #getconnections(obj.MouseButton1Down)
-            local c3 = #getconnections(obj.Activated)
-            local c4 = #getconnections(obj.InputBegan)
-            info = info .. string.format(" | Click:%d Down:%d Act:%d Inp:%d", c1, c2, c3, c4)
-        end
-        log(info)
-    end
+if not hookfunction then
+    log("[LỖI] Executor không hỗ trợ hookfunction")
+    return
 end
-if foundBtn == 0 then log("Không tìm thấy nút nào có chữ Store!") end
 
-log("=== 25 REMOTE ĐẦU TIÊN TRONG RS ===")
-local count = 0
-for _, obj in ipairs(RS:GetDescendants()) do
-    if obj:IsA("RemoteEvent") or obj:IsA("RemoteFunction") then
-        count = count + 1
-        if count <= 25 then
-            log(count .. ". " .. obj:GetFullName() .. " [" .. obj.ClassName .. "]")
+local listening = true
+log("=== ĐANG NGHE 15s (hookfunction) - BẤM STORE ALL ĐI ===")
+task.delay(15, function()
+    listening = false
+    log("=== HẾT 15s ===")
+end)
+
+local ok1, err1 = pcall(function()
+    local oldFire
+    oldFire = hookfunction(Instance.new("RemoteEvent").FireServer, function(self, ...)
+        if listening and typeof(self) == "Instance" then
+            local t = {}
+            for _, v in ipairs({...}) do table.insert(t, tostring(v)) end
+            task.defer(log, "[FIRE] " .. self:GetFullName() .. "(" .. table.concat(t, ", ") .. ")")
         end
-    end
-end
-log("Tổng số Remote trong RS: " .. count)
+        return oldFire(self, ...)
+    end)
+end)
+if not ok1 then log("[LỖI FireServer] " .. tostring(err1)) end
+
+local ok2, err2 = pcall(function()
+    local oldInvoke
+    oldInvoke = hookfunction(Instance.new("RemoteFunction").InvokeServer, function(self, ...)
+        if listening and typeof(self) == "Instance" then
+            local t = {}
+            for _, v in ipairs({...}) do table.insert(t, tostring(v)) end
+            task.defer(log, "[INVOKE] " .. self:GetFullName() .. "(" .. table.concat(t, ", ") .. ")")
+        end
+        return oldInvoke(self, ...)
+    end)
+end)
+if not ok2 then log("[LỖI InvokeServer] " .. tostring(err2)) end
